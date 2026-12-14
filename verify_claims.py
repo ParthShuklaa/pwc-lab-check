@@ -155,7 +155,8 @@ def main():
     out = tool("OpenJDK 21: java", ["java", "-version"], "Install openjdk-21-jdk", r'version "([\d.]+)')
     if out and not re.search(r'version "21', out):
         ROWS.pop()
-        add("OpenJDK 21: java", PARTIAL, f"found {first(out, r'version .[\\d.]+')}, not 21",
+        found = first(out, r'version "([\d.]+)')
+        add("OpenJDK 21: java", PARTIAL, f"found {found}, not 21",
             "sudo update-alternatives --config java")
     code, out = run(["javac", "-version"])
     if code == -1:
