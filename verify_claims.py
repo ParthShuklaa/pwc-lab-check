@@ -91,10 +91,11 @@ def main():
     code, out = run([PY, "--version"])
     add("Python", OK if code == 0 else MISSING, out or "not installed", "Install Python 3")
     for label, mod in PYTHON_PACKAGES:
-        code, out = run([PY, "-c", f"import {mod} as m; print(getattr(m, '__version__', 'installed'))"],
+        code, out = run([PY, "-c", f"import {mod} as m; print('VER=' + str(getattr(m, '__version__', 'installed')))"],
                         timeout=180)
-        if code == 0:
-            add(f"Python: {label}", OK, f"version {out.splitlines()[-1]}")
+        ver = re.search(r"VER=(\S+)", out)
+        if code == 0 and ver:
+            add(f"Python: {label}", OK, f"version {ver.group(1)}")
         else:
             err = out.splitlines()[-1] if out else "import failed"
             add(f"Python: {label}", MISSING, err[:100], f"pip install {mod.replace('_', '-')}")
@@ -103,9 +104,16 @@ def main():
         add("Python: Spacy English model", OK if code == 0 else PARTIAL,
             "en_core_web_sm loads" if code == 0 else "spaCy installed but no English model",
             "python3 -m spacy download en_core_web_sm")
-    code, out = run([PY, "-m", "venv", "--help"])
+    if any(r[0] == "Python: Transformers" and r[1] == OK for r in ROWS):
+        code, _ = run([PY, "-c", "import torch"], timeout=120)
+        add("Python: Transformers backend (PyTorch)", OK if code == 0 else PARTIAL,
+            "torch installed" if code == 0 else "no PyTorch - Transformers can't run models",
+            "pip install torch --index-url https://download.pytorch.org/whl/cpu")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:   # actually create a venv, not just --help
+        code, out = run([PY, "-m", "venv", os.path.join(tmp, "v")], timeout=120)
     add("Python: venv (needed for projects)", OK if code == 0 else MISSING,
-        "available" if code == 0 else "python3-venv not installed",
+        "creates a virtual env" if code == 0 else "python3 -m venv fails (ensurepip / python3-venv missing)",
         "sudo apt install -y python3.10-venv")
 
     # Ollama: CLI + server + at least one model
