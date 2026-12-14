@@ -1,0 +1,6 @@
+lab-report/
+__pycache__/
+.venv/
+node_modules/
+dist/
+target/
