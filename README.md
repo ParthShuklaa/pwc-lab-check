@@ -23,6 +23,14 @@ export AZURE_OPENAI_DEPLOYMENT=<deployment-name>
 export DATABASE_URL=postgresql://user:pass@host:5432/db        # lab PostgreSQL, if any
 ```
 
+## Verify the lab provider's tool list
+
+```bash
+python3 verify_claims.py
+```
+
+This checks each item the provider claims is installed: VS Code, the Python libraries, Ollama, Jupyter, Docker, MySQL plus Workbench, OpenJDK 21, Maven, STS4, Node, Chrome and Git. It asks for the MySQL root password and doesn't store it. The results go to `lab-report/claims-report.md`.
+
 ## Output
 
 `lab-report/lab-report.md` gives the verdict (READY, READY WITH GAPS or NOT READY), an **Action needed from the lab provider** table and day-wise results. Send this file to the lab provider. `lab-report.json` holds the same data in machine-readable form.

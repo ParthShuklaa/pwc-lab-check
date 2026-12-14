@@ -41,7 +41,7 @@ PROGRAMME = "PwC Full-Stack AI Pilot (upGrad) - Batch 1"   # <- change: report t
 LAB_NAME = "Nuvepro - Ollama with STS4 on Ubuntu 22"        # <- change: lab name shown in report
 
 MIN_VERSIONS = {          # <- change: minimum versions the sessions need
-    "python": (3, 11),
+    "python": (3, 10),   # Ubuntu 22 ships 3.10; FastAPI stack runs on it
     "node": (20, 0),      # Node 22 recommended
     "java": (21,),
     "maven": (3, 9),
@@ -79,7 +79,6 @@ ENDPOINTS = [   # (day, name, url, required?)                 # <- change: add/r
     (3, "PyPI files", "https://files.pythonhosted.org", True),
     (3, "Maven Central", "https://repo.maven.apache.org/maven2/", True),
     (4, "Microsoft login (Entra ID)", "https://login.microsoftonline.com", True),
-    (4, "Azure OpenAI (Cognitive Services)", "https://cognitiveservices.azure.com", False),
     (5, "Azure Resource Manager", "https://management.azure.com", True),
     (5, "OSV vulnerability DB", "https://api.osv.dev", False),
     (5, "Docker Hub registry", "https://registry-1.docker.io/v2/", True),
@@ -97,7 +96,7 @@ TOOLS = [                                                     # <- change: tools
     (3, "Python", [sys.executable, "--version"], r"(\d+)\.(\d+)", "python", True),
     (3, "pip", [sys.executable, "-m", "pip", "--version"], r"(\d+)\.(\d+)", None, True),
     (3, "Java (JDK)", ["java", "-version"], r'version "(\d+)', "java", True),
-    (3, "Java compiler (javac)", ["javac", "-version"], r"javac (\d+)", "java", True),
+    (3, "Java compiler (javac)", ["javac", "-version"], r"javac (?:1\.)?(\d+)", "java", True),
     (3, "Maven", ["mvn", "-v"], r"Apache Maven (\d+)\.(\d+)", "maven", True),
     (3, "PostgreSQL client (psql)", ["psql", "--version"], r"(\d+)", None, False),
     (5, "Docker", ["docker", "--version"], r"(\d+)\.(\d+)", None, True),
@@ -248,8 +247,9 @@ def check_tools(days):
         vtxt = ".".join(map(str, ver))
         if minkey and ver < MIN_VERSIONS[minkey]:
             want = ".".join(map(str, MIN_VERSIONS[minkey]))
-            record(day, "Tools", name, FAIL, f"version {vtxt} is below {want}",
-                   f"Upgrade {name} to {want}+")
+            fix = (f"`javac` on PATH is an older JDK than `java` - run: sudo update-alternatives --config javac (pick JDK 21)"
+                   if "javac" in name else f"Upgrade {name} to {want}+")
+            record(day, "Tools", name, FAIL, f"version {vtxt} is below {want}", fix)
         else:
             record(day, "Tools", name, PASS, f"version {vtxt}")
 
@@ -263,6 +263,7 @@ def check_tools(days):
         if shutil.which("code"):
             code, out = run(["code", "--list-extensions"], timeout=60)
             have = {l.strip().lower() for l in out.splitlines()}
+            # learners can self-install if the lab doesn't: code --install-extension <id>
             for ext, req in VSCODE_EXTENSIONS:
                 ok = ext in have
                 record(1, "Tools", f"VS Code extension {ext}",
@@ -326,8 +327,8 @@ def sample_python(workdir, days):
     venv = d / ".venv"
     code, out = run([sys.executable, "-m", "venv", str(venv)], timeout=120)
     if code != 0:
-        record(3, "Sample apps", "Python venv", FAIL, tail(out),
-               "Install python3-venv on the lab image")
+        record(3, "Sample apps", "Python venv", FAIL, "python3 -m venv fails: venv package missing",
+               "Install on the lab image: sudo apt install -y python3-venv (python3.10-venv on Ubuntu 22)")
         return
     py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     code, out = run([str(py), "-m", "pip", "install", "-q", "-r", "requirements.txt"],
@@ -479,7 +480,7 @@ def check_ollama():
         return
     record(4, "AI services", "Ollama server running", PASS, f"{OLLAMA_URL} up")
     if not models:
-        record(4, "AI services", "Ollama model pulled", WARN, "no models pulled",
+        record(4, "AI services", "Ollama model pulled", FAIL, "no models pulled - Day 4 demos need one",
                "Pre-pull a small model on the image, e.g. ollama pull llama3.2:1b")
         return
     record(4, "AI services", "Ollama model pulled", PASS, ", ".join(models[:5]))
