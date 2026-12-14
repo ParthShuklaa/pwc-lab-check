@@ -3,7 +3,7 @@
 **Lab:** Nuvepro – Ollama with STS4 on Ubuntu 22 (#4494674): 4 cores, 15.3 GB RAM, 46 GB free disk
 **Checked by:** Parth Shukla (trainer), using `lab_check.py` and `verify_claims.py` from this repo
 
-**Summary:** the lab is fit for delivery. 27 of the 30 tools on the provider's list are verified, and the network, Docker, databases and the sample React and Spring Boot builds all work. There are 4 small observations below. I'll handle each one in the session with a step that doesn't need sudo, so nothing blocks Day 1.
+**Summary:** the lab is fit for delivery. 27 of the 30 tools on the provider's list are verified, and the network, Docker, databases and the sample React and Spring Boot builds all work. There are 5 small observations below. I'll handle each one in the session with a step that doesn't need sudo, so nothing blocks Day 1.
 
 ## Observations and in-session handling
 
@@ -13,14 +13,15 @@
 | 2 | `python3 -m venv` fails because the venv package is missing | Day 3 (Python API) | `python3 -m pip install --user virtualenv`, then `python3 -m virtualenv .venv` |
 | 3 | `javac` on the PATH is Java 8, while `java` is 21 | Day 3 (Java) | Maven and STS4 already build with JDK 21. For the terminal: `export PATH=$(dirname $(readlink -f $(which java))):$PATH` |
 | 4 | No Ollama model is downloaded | Day 4 (AI features) | Pull one at the start of Day 4: `ollama pull llama3.2:3b` |
+| 5 | Azure OpenAI (`Microsoft.CognitiveServices`) was not registered on the Azure EA subscription | Day 4 (Azure OpenAI) | In Cloud Shell: `az provider register -n Microsoft.CognitiveServices --wait`. Tested 14 Dec: works without admin rights, and OpenAI quota appears afterwards |
 
-**Nice to have on the image for future batches:** `python3.10-venv`, `javac` pointed at JDK 21, Copilot extensions and one Ollama model pre-installed; GitHub CLI (`gh`); the VS Code Java Extension Pack; the spaCy model `en_core_web_sm`; PyTorch CPU for Transformers.
+**Nice to have on the image for future batches:** Azure OpenAI pre-registered on learner subscriptions; `python3.10-venv`, `javac` pointed at JDK 21, Copilot extensions and one Ollama model pre-installed; GitHub CLI (`gh`); the VS Code Java Extension Pack; the spaCy model `en_core_web_sm`; PyTorch CPU for Transformers.
 
 ## Other labs on the dashboard
 
 | Lab | Use in the pilot | Note |
 |---|---|---|
-| Azure EA Account Lab (#4494685) | Azure OpenAI (Day 4), deployment (Day 5); Cloud Shell provides `az` | Status shows *Cleanup – Complete*: to confirm the portal sign-in still works |
+| Azure EA Account Lab (#4494685) | Azure OpenAI (Day 4), deployment (Day 5); Cloud Shell provides `az` | **Verified 14 Dec:** subscription Enabled despite the *Cleanup – Complete* label; resource group create OK; Azure OpenAI registered, quota available |
 | Github Account – Azure SCIM (#4494684) | Learner GitHub IDs, repos and the Copilot licence | Created OK |
 | Github Account – Azure SCIM (#4494683) | – | No GUID or status: to confirm whether it's a duplicate |
 | IITB-GCP-LAB (#4494687) | Not used | – |
