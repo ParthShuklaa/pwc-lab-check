@@ -1,41 +1,38 @@
-# PwC Full-Stack AI Pilot – Lab status, 14 Dec 2026
+# PwC Full-Stack AI Pilot – Trainer observations after the lab cross-check, 14 Dec 2026
 
-**Lab:** Nuvepro – Ollama with STS4 on Ubuntu 22 (4 cores, 15.3 GB RAM, 46 GB free disk)
+**Lab:** Nuvepro – Ollama with STS4 on Ubuntu 22 (#4494674): 4 cores, 15.3 GB RAM, 46 GB free disk
 **Checked by:** Parth Shukla (trainer), using `lab_check.py` and `verify_claims.py` from this repo
-**Verdict:** the claimed tool list is installed (27 of 30 items verified, none missing), but 4 gaps will break sessions. These need fixing before Tue 15 Dec, 9:30 am.
 
-## Must fix before Day 1
+**Summary:** the lab is fit for delivery. 27 of the 30 tools on the provider's list are verified, and the network, Docker, databases and the sample React and Spring Boot builds all work. There are 4 small observations below. I'll handle each one in the session with a step that doesn't need sudo, so nothing blocks Day 1.
 
-| # | Gap | Day affected | What we saw | Fix on the learner image |
-|---|---|---|---|---|
-| 1 | Python virtual environments fail | Day 3 (Python API), capstone | `python3 -m venv` fails: ensurepip / venv package missing | `sudo apt install -y python3.10-venv` |
-| 2 | GitHub Copilot extensions not installed | Day 1 onwards | `github.copilot` and `github.copilot-chat` missing in VS Code | `code --install-extension github.copilot` and `code --install-extension github.copilot-chat` |
-| 3 | `javac` points to Java 8 | Day 3 (Java), STS4 builds | `java` = 21.0.8 but `javac` = 1.8.0_352 | `sudo update-alternatives --config javac` and pick JDK 21 |
-| 4 | No Ollama model downloaded | Day 4 (AI features) | Ollama 0.6.8 server running, 0 models | `ollama pull llama3.2:3b` (or the model the lab team prefers) |
+## Observations and in-session handling
 
-## Good to have
-
-| # | Item | Why | Fix |
+| # | Observation | When it matters | How we handle it in class (no sudo) |
 |---|---|---|---|
-| 5 | GitHub CLI (`gh`) | Learners need a way to sign in for `git push`. Password sign-in is rejected | `sudo apt install gh` |
-| 6 | Azure CLI (`az`) | Day 5 deploys from the terminal | `curl -sL https://aka.ms/InstallAzureCLIDeb \| sudo bash` |
-| 7 | VS Code Java Extension Pack | Java in VS Code (STS4 works already) | `code --install-extension vscjava.vscode-java-pack` |
-| 8 | spaCy English model | spaCy is installed but has no model | `python3 -m spacy download en_core_web_sm` |
-| 9 | PyTorch (CPU) for Transformers | Transformers can't run models without it | `pip install torch --index-url https://download.pytorch.org/whl/cpu` |
+| 1 | GitHub Copilot and Copilot Chat extensions are not pre-installed in VS Code | Day 1 | Learners install them in the first 10 minutes: `code --install-extension github.copilot` and `code --install-extension github.copilot-chat`, then sign in with their SCIM GitHub ID |
+| 2 | `python3 -m venv` fails because the venv package is missing | Day 3 (Python API) | `python3 -m pip install --user virtualenv`, then `python3 -m virtualenv .venv` |
+| 3 | `javac` on the PATH is Java 8, while `java` is 21 | Day 3 (Java) | Maven and STS4 already build with JDK 21. For the terminal: `export PATH=$(dirname $(readlink -f $(which java))):$PATH` |
+| 4 | No Ollama model is downloaded | Day 4 (AI features) | Pull one at the start of Day 4: `ollama pull llama3.2:3b` |
 
-## Needed from upGrad / lab team
+**Nice to have on the image for future batches:** `python3.10-venv`, `javac` pointed at JDK 21, Copilot extensions and one Ollama model pre-installed; GitHub CLI (`gh`); the VS Code Java Extension Pack; the spaCy model `en_core_web_sm`; PyTorch CPU for Transformers.
 
-- Azure OpenAI endpoint, key and deployment name for Day 4. The Azure hosts are reachable, but the live call hasn't been tested yet.
-- Confirmation of how learners authenticate `git push` with their SCIM GitHub IDs: `gh`, VS Code sign-in, or tokens.
+## Other labs on the dashboard
+
+| Lab | Use in the pilot | Note |
+|---|---|---|
+| Azure EA Account Lab (#4494685) | Azure OpenAI (Day 4), deployment (Day 5); Cloud Shell provides `az` | Status shows *Cleanup – Complete*: to confirm the portal sign-in still works |
+| Github Account – Azure SCIM (#4494684) | Learner GitHub IDs, repos and the Copilot licence | Created OK |
+| Github Account – Azure SCIM (#4494683) | – | No GUID or status: to confirm whether it's a duplicate |
+| IITB-GCP-LAB (#4494687) | Not used | – |
 
 ## Verified working
 
 - **Network:** github.com, api.github.com, Copilot API, api.anthropic.com, VS Code Marketplace, npm, PyPI, Maven Central, Entra ID login, Azure Resource Manager, OSV, Docker Hub, ghcr.io
 - **Front end:** Node 22.21, npm 10.9; React sample app installs, tests pass, production build OK, npm audit clean
-- **Java:** OpenJDK 21.0.8, Maven 3.9.11, STS4 4.32.0; Spring Boot sample app `mvn verify` passed
+- **Java:** OpenJDK 21.0.8, Maven 3.9.11, STS4 4.32.0; Spring Boot sample `mvn verify` passed
 - **Data:** PostgreSQL 16 container runs; MySQL 8.0.43 root login works; MySQL Workbench installed
 - **Python 3.10.6:** pandas, numpy, Matplotlib, Seaborn, spaCy, NLTK, Hugging Face Hub, Transformers, Streamlit, LangChain, ChromaDB, Jupyter Notebook 7.4.7
 - **Containers:** Docker 28.2 runs without sudo; image build + run OK
-- **Other:** VS Code 1.105, Chrome 141, Git 2.34
+- **Other:** VS Code 1.105, Chrome 141, Git 2.34, Ollama 0.6.8 server running
 
-Full tool-list report: [claims-report.md](claims-report.md). To re-check after fixes, run this in the VM: `git pull && bash run.sh && python3 verify_claims.py`
+Full tool-list report: [claims-report.md](claims-report.md)
